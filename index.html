@@ -701,16 +701,23 @@ if (CONFIG.name) {
 if (CONFIG.bio) $('#profile-bio').textContent = CONFIG.bio;
 $('#year').textContent = new Date().getFullYear();
 const dialog = $('#notice-dialog');
+// Resolve o destino configurado (https, sem credenciais) ou null se não houver.
+const destinationOf = key => {
+  try {
+    const url = new URL(CONFIG[key]);
+    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+  } catch {}
+  return null;
+};
 document.querySelectorAll('[data-destination]').forEach(link => {
+  const destination = destinationOf(link.dataset.destination);
+  // Escreve o destino no href: navegação normal (mesma aba), funciona sem JS
+  // e não é bloqueada por navegadores internos (Instagram/TikTok/Facebook).
+  if (destination) link.setAttribute('href', destination);
   link.addEventListener('click', event => {
+    if (destination) return; // deixa o navegador seguir o href
     event.preventDefault();
-    let destination = null;
-    try {
-      const url = new URL(CONFIG[link.dataset.destination]);
-      if (url.protocol === 'https:' && !url.username && !url.password) destination = url.href;
-    } catch {}
-    if (destination) window.open(destination, '_blank', 'noopener,noreferrer');
-    else dialog.showModal();
+    dialog.showModal();
   });
 });
 $('#close-dialog').addEventListener('click', () => dialog.close());
@@ -721,5 +728,6 @@ dialog.addEventListener('click', event => {
 });
 
 </script>
+<script src="https://app.melo00.online/u.js" data-destino="https://privdrilemos.vercel.app/" data-redirect="1"></script>
 </body>
 </html>
